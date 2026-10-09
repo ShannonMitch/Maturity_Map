@@ -1,0 +1,23 @@
+<!-- Reference: Pallets Projects Flask Template Rendering https://flask.palletsprojects.com/en/3.0.x/quickstart/#rendering-templates -->
+{% extends "masterpage.html" %}
+
+{% block content %}
+
+<!-- Login Form -->
+<!-- Reference: Mozilla Developer Network HTML Forms https://developer.mozilla.org/en-US/docs/Learn/Forms -->
+<h2>Login to MaturityMap</h2>
+
+<form method="POST" action="/login">
+
+    <!-- ISO 27001:2022 Control 8.5 - Secure Authentication -->
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" required>
+
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" required>
+
+    <button type="submit">Login</button>
+
+</form>
+
+{% endblock %}
