@@ -82,6 +82,22 @@ main {
 }
 
 /* Form styles */
+label:has(input[type="radio"]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    margin-bottom: 8px;
+}
+input[type="radio"] {
+    width: auto;
+    padding: 0;
+    margin: 0;
+}
+
 label {
     display: block;
     color: var(--mid-grey);

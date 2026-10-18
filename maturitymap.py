@@ -63,6 +63,17 @@ def register():
 def dashboard():
     return render_template('dashboard.html', username=current_user.username)
 
+@app.route('/phase1', methods=['GET', 'POST'])
+@login_required
+def phase1():
+# Phase 1 Assessment - ISO 27001:2022 Clauses 4-10
+# Covers organisational context, leadership, planning, support,
+# operations, performance evaluation and improvement
+# Reference: ISO/IEC 27001:2022 Clauses 4-10
+# BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
+    return render_template('phase1.html')
+
+
 # Reference: Flask-Login (2024) - logout_user
 # https://flask-login.readthedocs.io/en/latest/#flask_login.logout_user
 @app.route('/logout')
