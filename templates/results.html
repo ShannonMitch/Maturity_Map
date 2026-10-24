@@ -1,0 +1,83 @@
+{% extends "masterpage.html" %}
+{% block content %}
+
+<!-- Reference: ISO/IEC 27001:2022 Maturity Assessment Results -->
+<!-- BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/ -->
+
+<div style="text-align: center; margin-bottom: 32px;">
+    <h2 style="color: #00b4d8; font-size: 32px; margin-bottom: 8px;">Phase 1 Results</h2>
+    <p style="color: #6c757d; font-size: 16px;">ISO 27001:2022 Clauses 4 to 10 Assessment</p>
+</div>
+
+<div class="card" style="max-width: 720px; margin: 0 auto; text-align: center;">
+
+    <h3 style="color: #ffffff; font-size: 22px; margin-bottom: 8px;">Your Maturity Score</h3>
+    <p style="color: #00b4d8; font-size: 64px; font-weight: 700; margin: 16px 0;">{{ average }}</p>
+    <p style="color: #ffffff; font-size: 24px; font-weight: 700; margin-bottom: 8px;">{{ band }}</p>
+    <p style="color: #adb5bd; font-size: 16px; margin-bottom: 32px;">{{ description }}</p>
+
+    <hr style="border-color: #1e3a5f; margin: 24px 0;">
+
+    <h4 style="color: #00b4d8; font-size: 18px; margin-bottom: 16px;">Score out of 4.0</h4>
+    <p style="color: #6c757d; font-size: 14px; margin-bottom: 24px;">
+        1 = Not implemented &nbsp;|&nbsp;
+        2 = Partially implemented &nbsp;|&nbsp;
+        3 = Largely implemented &nbsp;|&nbsp;
+        4 = Fully implemented
+    </p>
+        <hr style="border-color: #1e3a5f; margin: 24px 0;">
+
+    <!-- Reference: ISO/IEC 27001:2022 Gap Analysis -->
+    <!-- BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/ -->
+    <h4 style="color: #00b4d8; font-size: 18px; margin-bottom: 16px;">Gap Analysis</h4>
+
+    {% if average < 2 %}
+    <p style="color: #adb5bd; font-size: 15px; text-align: left; margin-bottom: 12px;">Your organisation has significant gaps across most ISO 27001:2022 clauses. Priority actions:</p>
+    <ul style="color: #adb5bd; font-size: 15px; text-align: left; line-height: 2;">
+        <li>Establish a formal information security policy signed off by senior management</li>
+        <li>Conduct an initial risk assessment to identify key threats and vulnerabilities</li>
+        <li>Assign clear information security roles and responsibilities</li>
+        <li>Begin documenting security processes and procedures</li>
+    </ul>
+
+    {% elif average < 3 %}
+    <p style="color: #adb5bd; font-size: 15px; text-align: left; margin-bottom: 12px;">Your organisation has some controls in place but consistency is needed. Priority actions:</p>
+    <ul style="color: #adb5bd; font-size: 15px; text-align: left; line-height: 2;">
+        <li>Formalise and document existing security controls</li>
+        <li>Ensure security objectives are defined and communicated to all staff</li>
+        <li>Introduce regular internal audits to monitor compliance</li>
+        <li>Develop a risk treatment plan based on your risk assessment findings</li>
+    </ul>
+
+    {% elif average < 3.5 %}
+    <p style="color: #adb5bd; font-size: 15px; text-align: left; margin-bottom: 12px;">Your organisation has defined controls. Focus on consistency and measurement:</p>
+    <ul style="color: #adb5bd; font-size: 15px; text-align: left; line-height: 2;">
+        <li>Introduce metrics to measure the effectiveness of security controls</li>
+        <li>Ensure management reviews are conducted at planned intervals</li>
+        <li>Strengthen staff awareness and training programmes</li>
+        <li>Review and update the risk assessment regularly</li>
+    </ul>
+
+    {% elif average < 4 %}
+    <p style="color: #adb5bd; font-size: 15px; text-align: left; margin-bottom: 12px;">Your organisation is performing well. Steps to reach Optimised:</p>
+    <ul style="color: #adb5bd; font-size: 15px; text-align: left; line-height: 2;">
+        <li>Embed continual improvement into your ISMS processes</li>
+        <li>Benchmark your controls against industry best practice</li>
+        <li>Consider pursuing formal ISO 27001:2022 certification</li>
+        <li>Share security performance results with senior leadership regularly</li>
+    </ul>
+
+    {% else %}
+    <p style="color: #00b4d8; font-size: 15px; text-align: left; margin-bottom: 12px;">Excellent -- your organisation demonstrates optimised information security maturity. Maintain this by:</p>
+    <ul style="color: #adb5bd; font-size: 15px; text-align: left; line-height: 2;">
+        <li>Continuing regular reviews and audits of the ISMS</li>
+        <li>Staying current with updates to ISO 27001 and related standards</li>
+        <li>Sharing best practice across the organisation</li>
+    </ul>
+    {% endif %}
+
+    <a href="{{ url_for('dashboard') }}" style="display: inline-block; background: #00b4d8; color: #0d1b2a; padding: 12px 32px; border-radius: 8px; font-weight: 700; text-decoration: none; margin-top: 8px;">Back to Dashboard</a>
+
+</div>
+
+{% endblock %}
