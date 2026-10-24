@@ -7,11 +7,11 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <!-- Navigation Bar -->
+    <!-- Simple navigation bar for the MaturityMap application -->
     <nav>
         <h1>&#128274; MaturityMap</h1>
     </nav>
-    <!-- Reference: Ronacher Jinja2 Template Inheritance https://jinja.palletsprojects.com/en/3.1.x/templates/#template-inheritance -->
+    <!-- Template inheritance reference: Ronacher Jinja2 Template Inheritance https://jinja.palletsprojects.com/en/3.1.x/templates/#template-inheritance -->
     <main>
         {% block content %}{% endblock %}
     </main>

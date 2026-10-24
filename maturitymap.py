@@ -23,7 +23,20 @@ class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     password = db.Column(db.String(200), nullable=False)
-
+    
+# Assessment result model to store Phase 1 and Phase 2 scores per user
+# Reference: Flask-SQLAlchemy Models - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/models/
+# Reference: ISO/IEC 27001:2022 - BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
+class AssessmentResult(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    phase = db.Column(db.String(10), nullable=False)
+    average = db.Column(db.Float, nullable=False)
+    band = db.Column(db.String(20), nullable=False)
+    
+    # Stores the date and time the assessment was completed
+    date_completed = db.Column(db.DateTime, default=db.func.now())
+    
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
@@ -38,22 +51,30 @@ def login():
         username = request.form['username']
         password = request.form['password']
         user = User.query.filter_by(username=username).first()
+        
+        # Check if user exists and password matches
         if user and check_password_hash(user.password, password):
             login_user(user)
             return redirect(url_for('dashboard'))
         else:
             return render_template('login.html', error='Invalid username or password')
+            
     return render_template('login.html')
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
         username = request.form['username']
+        # Hash the password before storing it
         password = generate_password_hash(request.form['password'])
+        
+        # Create new user and add to database
         new_user = User(username=username, password=password)
         db.session.add(new_user)
         db.session.commit()
+        
         return redirect(url_for('login'))
+        
     return render_template('register.html')
 
 # Reference: Flask-Login (2024) - current_user proxy
@@ -61,6 +82,7 @@ def register():
 @app.route('/dashboard')
 @login_required
 def dashboard():
+    # Show the user's dashboard with their username
     return render_template('dashboard.html', username=current_user.username)
 
 @app.route('/phase1', methods=['GET', 'POST'])
@@ -68,22 +90,27 @@ def dashboard():
 def phase1():
     # Reference: Flask request object - Pallets Projects (2024)
     # https://flask.palletsprojects.com/en/3.0.x/reqcontext/
+    
     if request.method == 'POST':
-
         # Collect answers from the form, default to 1 if unanswered
         # Reference: ISO/IEC 27001:2022 Clauses 4-10
         # BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
+        
         scores = [] #declares empty variable
+        
+        # Go through all 14 questions and collect answers
         for i in range(1, 15):
             value = request.form.get(f'q{i}', 1)
             scores.append(int(value))
 
         # Calculates the average score across all 14 Qs
         average = round(sum(scores) / len(scores), 2)
+        
         # Phase 1 Assessment - ISO 27001:2022 Clauses 4-10
         # Assign a maturity band based on the avg score
         # Reference: CMMI Institute (2022) Maturity Levels
         # https://cmmiinstitute.com/learning/appraisals/levels
+        
         if average < 2:
             band = "Initial"
             description = "Little or no formal information security processes in place."
@@ -99,27 +126,44 @@ def phase1():
         else:
             band = "Optimised"
             description = "Continuous improvement is embedded in the organisation."
-
+            
+        # Save the Phase 1 result to the database for this user
+        # Reference: Flask-SQLAlchemy - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/
+        # Reference: Flask-Login current_user - https://flask-login.readthedocs.io/en/latest/
+        
+        result = AssessmentResult(
+            user_id=current_user.id,
+            phase='Phase 1',
+            average=average,
+            band=band
+        )
+        
+        db.session.add(result)
+        db.session.commit()        
+        
         return render_template('results.html',
                                average=average,
                                band=band,
                                description=description,
                                scores=scores)
 
+    # If it's a GET request, just show the Phase 1 assessment page
     return render_template('phase1.html')
-
 
 @app.route('/phase2', methods=['GET', 'POST'])
 @login_required
 def phase2():
     # Reference: ISO/IEC 27001:2022 Annex A Controls
     # BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
+    
     if request.method == 'POST':
-
         # Collect answers from all 8 Annex A questions
         # Reference: Flask request object - Pallets Projects (2024)
         # https://flask.palletsprojects.com/en/3.0.x/reqcontext/
+        
         scores = []
+        
+        # Go through all 8 questions and collect answers
         for i in range(1, 9):
             value = request.form.get(f'q{i}', 1)
             scores.append(int(value))
@@ -143,21 +187,53 @@ def phase2():
         else:
             band = "Optimised"
             description = "Annex A controls are continuously improved."
-
+       
+       # Save the Phase 2 result to the database for this user
+       # Reference: Flask-SQLAlchemy - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/
+       # Reference: Flask-Login current_user - https://flask-login.readthedocs.io/en/latest/
+        
+        result = AssessmentResult(
+            user_id=current_user.id,
+            phase='Phase 2',
+            average=average,
+            band=band
+        )
+        
+        db.session.add(result)
+        db.session.commit()
+       
         return render_template('results2.html',
                                average=average,
                                band=band,
                                description=description,
                                scores=scores)
 
+    # If it's a GET request, just show the Phase 2 assessment page
     return render_template('phase2.html')
+
+@app.route('/history')
+@login_required
+def history():
+    # Fetch all assessment results for the current user, newest first
+    # Reference: Flask-SQLAlchemy queries - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/queries/
+    # Reference: Flask-Login current_user - https://flask-login.readthedocs.io/en/latest/
+    
+    results = AssessmentResult.query.filter_by(
+        user_id=current_user.id
+    ).order_by(AssessmentResult.date_completed.desc()).all()
+    
+    return render_template('history.html', results=results)
+
 @app.route('/logout')
 @login_required
 def logout():
+    # Log out the current user and redirect to login page
     logout_user()
     return redirect(url_for('login'))
 
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
+        
+    # Start the Flask application in debug mode
     app.run(debug=True)

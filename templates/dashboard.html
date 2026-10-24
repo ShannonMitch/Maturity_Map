@@ -30,12 +30,14 @@
             <p style="color: #6c757d; font-size: 15px; margin-bottom: 8px;">ISO 27001:2022 Annex A Controls</p>
             <p style="color: #adb5bd; font-size: 14px; margin-bottom: 24px;">93 controls across organisational, people, physical and technological categories</p>
         </div>
-        <a href="#" style="display: block; background: #0d1b2a; color: #00b4d8; padding: 12px; border-radius: 8px; font-weight: 700; text-decoration: none; border: 2px solid #00b4d8;">Start Phase 2</a>
+        <a href="{{ url_for('phase2') }}" style="display: block; background: #0d1b2a; color: #00b4d8; padding: 12px; border-radius: 8px; font-weight: 700; text-decoration: none; border: 2px solid #00b4d8;">Start Phase 2</a>
     </div>
 
 </div>
+
 <!-- Log Out Button-->
 <div style="text-align: center; margin-top: 40px;">
+    <a href="{{ url_for('history') }}" style="color: #00b4d8; text-decoration: none; margin-right: 24px;">View History</a>
     <a href="{{ url_for('logout') }}" style="color: #6c757d; font-size: 14px;">Sign out</a>
 </div>
 
