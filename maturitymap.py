@@ -66,16 +66,91 @@ def dashboard():
 @app.route('/phase1', methods=['GET', 'POST'])
 @login_required
 def phase1():
-# Phase 1 Assessment - ISO 27001:2022 Clauses 4-10
-# Covers organisational context, leadership, planning, support,
-# operations, performance evaluation and improvement
-# Reference: ISO/IEC 27001:2022 Clauses 4-10
-# BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
+    # Reference: Flask request object - Pallets Projects (2024)
+    # https://flask.palletsprojects.com/en/3.0.x/reqcontext/
+    if request.method == 'POST':
+
+        # Collect answers from the form, default to 1 if unanswered
+        # Reference: ISO/IEC 27001:2022 Clauses 4-10
+        # BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
+        scores = [] #declares empty variable
+        for i in range(1, 15):
+            value = request.form.get(f'q{i}', 1)
+            scores.append(int(value))
+
+        # Calculates the average score across all 14 Qs
+        average = round(sum(scores) / len(scores), 2)
+        # Phase 1 Assessment - ISO 27001:2022 Clauses 4-10
+        # Assign a maturity band based on the avg score
+        # Reference: CMMI Institute (2022) Maturity Levels
+        # https://cmmiinstitute.com/learning/appraisals/levels
+        if average < 2:
+            band = "Initial"
+            description = "Little or no formal information security processes in place."
+        elif average < 3:
+            band = "Developing"
+            description = "Some controls exist but are inconsistent or undocumented."
+        elif average < 3.5:
+            band = "Defined"
+            description = "Controls are documented and consistently applied."
+        elif average < 4:
+            band = "Managed"
+            description = "Controls are monitored and measured regularly."
+        else:
+            band = "Optimised"
+            description = "Continuous improvement is embedded in the organisation."
+
+        return render_template('results.html',
+                               average=average,
+                               band=band,
+                               description=description,
+                               scores=scores)
+
     return render_template('phase1.html')
 
 
-# Reference: Flask-Login (2024) - logout_user
-# https://flask-login.readthedocs.io/en/latest/#flask_login.logout_user
+@app.route('/phase2', methods=['GET', 'POST'])
+@login_required
+def phase2():
+    # Reference: ISO/IEC 27001:2022 Annex A Controls
+    # BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
+    if request.method == 'POST':
+
+        # Collect answers from all 8 Annex A questions
+        # Reference: Flask request object - Pallets Projects (2024)
+        # https://flask.palletsprojects.com/en/3.0.x/reqcontext/
+        scores = []
+        for i in range(1, 9):
+            value = request.form.get(f'q{i}', 1)
+            scores.append(int(value))
+
+        # Calculate average score across all 8 questions
+        average = round(sum(scores) / len(scores), 2)
+
+        # Assign maturity band based on average score
+        if average < 2:
+            band = "Initial"
+            description = "Little or no Annex A controls are in place."
+        elif average < 3:
+            band = "Developing"
+            description = "Some Annex A controls exist but are inconsistent."
+        elif average < 3.5:
+            band = "Defined"
+            description = "Annex A controls are documented and applied."
+        elif average < 4:
+            band = "Managed"
+            description = "Annex A controls are monitored and measured."
+        else:
+            band = "Optimised"
+            description = "Annex A controls are continuously improved."
+
+        return render_template('results2.html',
+                               average=average,
+                               band=band,
+                               description=description,
+                               scores=scores)
+
+    return render_template('phase2.html')
 @app.route('/logout')
 @login_required
 def logout():
