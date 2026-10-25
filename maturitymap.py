@@ -75,9 +75,9 @@ def register():
         # Enforce a minimum password length of 8 characters
         # Reference: NIST SP 800-63B Digital Identity Guidelines - https://pages.nist.gov/800-63-3/sp800-63b.html
         # Reference: ISO/IEC 27001:2022 Annex A 5.17 Authentication information - BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
-        if len(raw_password) < 8:
-            return render_template('register.html', error='Password must be at least 8 characters')
-
+        if len(raw_password) < 15:
+            return render_template('register.html', error='Password must be at least 8 characters') #Aligned with NIST https://pages.nist.gov/800-63-3/sp800-63b.html
+#https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html will implement authentication
         password = generate_password_hash(raw_password)
         new_user = User(username=username, password=password)
         db.session.add(new_user)
