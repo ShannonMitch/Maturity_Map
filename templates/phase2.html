@@ -1,7 +1,7 @@
 {% extends "masterpage.html" %}
 
 {% block content %}
-
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
 <!-- Reference: ISO/IEC 27001:2022 Annex A Controls -->
 <!-- BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/ -->
 
