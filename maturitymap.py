@@ -1,95 +1,239 @@
-# maturitymap.py - Main Application File (COMPLETELY FIXED)
+# MaturityMap - Security Maturity Assessment Tool
+# Author: Shannon, MSc Cybersecurity, NCI
+# Based on ISO 27001:2022
 
-from flask import Flask, render_template, redirect, url_for, request, session, flash, Blueprint  # <-- Added Blueprint!
-import sqlite3
-import re
+# Reference: Pallets Projects (2024) Flask Documentation
+# https://flask.palletsprojects.com/en/3.0.x/
+from flask import Flask, render_template, request, redirect, url_for #flask tools
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user #session handling
+from flask_sqlalchemy import SQLAlchemy #flask connected to databae
+from werkzeug.security import generate_password_hash, check_password_hash #passwords not stored in plain sight but ensures hashed
 
-# --- 1. Initialize the Flask App ---
 app = Flask(__name__)
+app.config['SECRET_KEY'] = 'maturitymap-dev-key-2026' # sessions cookies can't be tampered with https://flask.palletsprojects.com/en/stable/quickstart/#sessions
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///maturitymap.db'
 
-# Set a secret key for sessions and flashing messages
-app.secret_key = 'your_secret_key_here'  # Replace with a strong random string!
+db = SQLAlchemy(app) #Connected DB
+login_manager = LoginManager(app)
+login_manager.login_view = 'login'
 
-# --- 2. Define the Blueprint (Modular View) - DEFINED FIRST! ---
-auth_bp = Blueprint('auth', __name__)
+# Reference: Flask-SQLAlchemy (2024) - Model definition
+# https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/models/
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    password = db.Column(db.String(200), nullable=False)
+    
+# Assessment result model to store Phase 1 and Phase 2 scores per user
+# Reference: Flask-SQLAlchemy Models - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/models/
+# Reference: ISO/IEC 27001:2022 - BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
+class AssessmentResult(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    phase = db.Column(db.String(10), nullable=False)
+    average = db.Column(db.Float, nullable=False)
+    band = db.Column(db.String(20), nullable=False)
+    
+    # Stores the date and time the assessment was completed
+    date_completed = db.Column(db.DateTime, default=db.func.now())
+    
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
 
-@auth_bp.route('/')  # <-- THIS IS THE MISSING ROUTE!
+@app.route('/')
 def index():
-    """Main landing page inside the auth blueprint."""
-    return render_template('index.html')  # Or whatever your main template is
+    return redirect(url_for('login'))
 
-
-@auth_bp.route('/login', methods=['GET', 'POST'])
+@app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        username = request.form.get('username')
-        password = request.form.get('password')
+        username = request.form['username']
+        password = request.form['password']
+        user = User.query.filter_by(username=username).first()
         
-        # Simple in-memory check (Replace with your actual database logic)
-        if username and password:
-            session['user'] = username
-            flash(f'Welcome back, {username}!', 'success')
-            return redirect(url_for('auth.index'))  # Now this works!
-        
+        # Check if user exists and password matches
+        if user and check_password_hash(user.password, password):
+            login_user(user)
+            return redirect(url_for('dashboard'))
         else:
-            flash('Please provide a username and password.', 'error')
-
+            return render_template('login.html', error='Invalid username or password')
+            
     return render_template('login.html')
 
-
-@auth_bp.route('/register', methods=['GET', 'POST'])
+@app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
-        username = request.form.get('username')
-        password = request.form.get('password')
+        username = request.form['username']
+        # Hash the password before storing it
+        password = generate_password_hash(request.form['password'])
         
-        # Simple in-memory check (Replace with your actual database logic)
-        if username and password:
-            session['user'] = username
-            flash(f'Account created for {username}!', 'success')
-            return redirect(url_for('auth.index'))  # Now this works!
+        # Create new user and add to database
+        new_user = User(username=username, password=password)
+        db.session.add(new_user)
+        db.session.commit()
         
-        else:
-            flash('Please provide a username and password.', 'error')
-
+        return redirect(url_for('login'))
+        
     return render_template('register.html')
 
-
-# --- 3. Define the Main Application Routes (Optional, if you need them) ---
+# Reference: Flask-Login (2024) - current_user proxy
+# https://flask-login.readthedocs.io/en/latest/#flask_login.current_user
 @app.route('/dashboard')
+@login_required
 def dashboard():
-    # Example of a protected route that checks for login
-    if 'user' not in session:
-        flash('Please log in first.', 'warning')
-        return redirect(url_for('auth.login'))
+    # Show the user's dashboard with their username
+    return render_template('dashboard.html', username=current_user.username)
+
+@app.route('/phase1', methods=['GET', 'POST'])
+@login_required
+def phase1():
+    # Reference: Flask request object - Pallets Projects (2024)
+    # https://flask.palletsprojects.com/en/3.0.x/reqcontext/
     
-    return render_template('dashboard.html')
+    if request.method == 'POST':
+        # Collect answers from the form, default to 1 if unanswered
+        # Reference: ISO/IEC 27001:2022 Clauses 4-10
+        # BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
+        
+        scores = [] #declares empty variable
+        
+        # Go through all 14 questions and collect answers
+        for i in range(1, 15):
+            value = request.form.get(f'q{i}', 1)
+            scores.append(int(value))
 
+        # Calculates the average score across all 14 Qs
+        average = round(sum(scores) / len(scores), 2)
+        
+        # Phase 1 Assessment - ISO 27001:2022 Clauses 4-10
+        # Assign a maturity band based on the avg score
+        # Reference: CMMI Institute (2022) Maturity Levels
+        # https://cmmiinstitute.com/learning/appraisals/levels
+        
+        if average < 2:
+            band = "Initial"
+            description = "Little or no formal information security processes in place."
+        elif average < 3:
+            band = "Developing"
+            description = "Some controls exist but are inconsistent or undocumented."
+        elif average < 3.5:
+            band = "Defined"
+            description = "Controls are documented and consistently applied."
+        elif average < 4:
+            band = "Managed"
+            description = "Controls are monitored and measured regularly."
+        else:
+            band = "Optimised"
+            description = "Continuous improvement is embedded in the organisation."
+            
+        # Save the Phase 1 result to the database for this user
+        # Reference: Flask-SQLAlchemy - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/
+        # Reference: Flask-Login current_user - https://flask-login.readthedocs.io/en/latest/
+        
+        result = AssessmentResult(
+            user_id=current_user.id,
+            phase='Phase 1',
+            average=average,
+            band=band
+        )
+        
+        db.session.add(result)
+        db.session.commit()        
+        
+        return render_template('results.html',
+                               average=average,
+                               band=band,
+                               description=description,
+                               scores=scores)
 
-# --- 4. Helper Functions (Optional, but useful) ---
+    # If it's a GET request, just show the Phase 1 assessment page
+    return render_template('phase1.html')
 
-def get_db_connection():
-    """Helper function to create a database connection."""
-    conn = sqlite3.connect('maturitymap.db')
-    conn.row_factory = sqlite3.Row  # Allows accessing columns by name
-    return conn
+@app.route('/phase2', methods=['GET', 'POST'])
+@login_required
+def phase2():
+    # Reference: ISO/IEC 27001:2022 Annex A Controls
+    # BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
+    
+    if request.method == 'POST':
+        # Collect answers from all 8 Annex A questions
+        # Reference: Flask request object - Pallets Projects (2024)
+        # https://flask.palletsprojects.com/en/3.0.x/reqcontext/
+        
+        scores = []
+        
+        # Go through all 8 questions and collect answers
+        for i in range(1, 9):
+            value = request.form.get(f'q{i}', 1)
+            scores.append(int(value))
 
-def check_user_exists(username):
-    """Check if a user exists in the database (Example)."""
-    try:
-        conn = get_db_connection()
-        cursor = conn.cursor()
-        cursor.execute("SELECT id FROM users WHERE username=?", (username,))
-        result = cursor.fetchone()
-        conn.close()
-        return result is not None
-    except sqlite3.Error as e:
-        print(f"Database error: {e}")
-        return False
+        # Calculate average score across all 8 questions
+        average = round(sum(scores) / len(scores), 2)
 
+        # Assign maturity band based on average score
+        if average < 2:
+            band = "Initial"
+            description = "Little or no Annex A controls are in place."
+        elif average < 3:
+            band = "Developing"
+            description = "Some Annex A controls exist but are inconsistent."
+        elif average < 3.5:
+            band = "Defined"
+            description = "Annex A controls are documented and applied."
+        elif average < 4:
+            band = "Managed"
+            description = "Annex A controls are monitored and measured."
+        else:
+            band = "Optimised"
+            description = "Annex A controls are continuously improved."
+       
+       # Save the Phase 2 result to the database for this user
+       # Reference: Flask-SQLAlchemy - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/
+       # Reference: Flask-Login current_user - https://flask-login.readthedocs.io/en/latest/
+        
+        result = AssessmentResult(
+            user_id=current_user.id,
+            phase='Phase 2',
+            average=average,
+            band=band
+        )
+        
+        db.session.add(result)
+        db.session.commit()
+       
+        return render_template('results2.html',
+                               average=average,
+                               band=band,
+                               description=description,
+                               scores=scores)
 
-# --- 5. Register the Blueprint with the App - MUST BE DONE! ---
-app.register_blueprint(auth_bp)
+    # If it's a GET request, just show the Phase 2 assessment page
+    return render_template('phase2.html')
+
+@app.route('/history')
+@login_required
+def history():
+    # Fetch all assessment results for the current user, newest first
+    # Reference: Flask-SQLAlchemy queries - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/queries/
+    # Reference: Flask-Login current_user - https://flask-login.readthedocs.io/en/latest/
+    
+    results = AssessmentResult.query.filter_by(
+        user_id=current_user.id
+    ).order_by(AssessmentResult.date_completed.desc()).all()
+    
+    return render_template('history.html', results=results)
+
+@app.route('/logout')
+@login_required
+def logout():
+    # Log out the current user and redirect to login page
+    logout_user()
+    return redirect(url_for('login'))
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    with app.app_context():
+        db.create_all()
+        
+    # Start the Flask application in debug mode
+    app.run(debug=True)

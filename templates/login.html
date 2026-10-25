@@ -1,46 +1,29 @@
 {% extends "masterpage.html" %}
-
 {% block content %}
 
-<!-- Header Section -->
-<div class="login-header">
-    <h2>MaturityMap</h2>
-    <p>ISO 27001:2022 Security Maturity Assessment Tool</p>
+<div style="text-align: center; margin-bottom: 32px;">
+    <h2 style="color: #00b4d8; font-size: 32px; margin-bottom: 8px;">MaturityMap</h2>
+    <p style="color: #6c757d; font-size: 16px;">ISO 27001:2022 Security Maturity Assessment Tool</p>
 </div>
 
-<!-- Main Card Container -->
-<div class="card login-container">
-    
-    <!-- Welcome Message -->
-    <h3>Welcome back</h3>
+<div class="card">
+    <h2>Welcome back</h2>
 
-    <!-- Error Display (Conditional) -->
     {% if error %}
-        <div class="error-message">{{ error }}</div>
+        <p class="error">{{ error }}</p>
     {% endif %}
 
-    <!-- Login Form -->
-    <form method="POST" action="{{ url_for('login') }}">
-        
-        <!-- Username Field -->
-        <div class="form-group">
-            <label for="username">Username</label>
-            <input type="text" id="username" name="username" required placeholder="Enter your username">
-        </div>
+    <form method="POST"> <!--This form follows ISO 27001 security practices for authentication-->
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required>
 
-        <!-- Password Field -->
-        <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required placeholder="Enter your password">
-        </div>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
 
-        <!-- Submit Button -->
-        <button type="submit" class="btn-primary full-width">Sign In</button>
+        <button type="submit">Sign In</button>
     </form>
 
-    <!-- Registration Link -->
     <p class="link-text">No account? <a href="{{ url_for('register') }}">Register here</a></p>
-
 </div>
 
 {% endblock %}
