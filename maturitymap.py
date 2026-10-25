@@ -113,7 +113,7 @@ def phase1():
                                    error=f"Please answer all questions. Q Missing: {len(missing)}")
 
         scores = [int(request.form[f'q{i}']) for i in range(1, 15)]
-
+       
         # Calculates the average score across all 14 Qs
         average = round(sum(scores) / len(scores), 2)
         
@@ -172,7 +172,7 @@ def phase2():
         # Reference: Flask request object - Pallets Projects (2024)
         # https://flask.palletsprojects.com/en/3.0.x/reqcontext/
         
-              # Check every Annex A question has been answered before scoring
+        # Check every Annex A question has been answered before scoring
         # Reference: Flask request.form - https://flask.palletsprojects.com/en/3.0.x/api/#flask.Request.form
         # Reference: Python lists - https://docs.python.org/3/tutorial/datastructures.html
         missing = [i for i in range(1, 9) if f'q{i}' not in request.form]
@@ -181,6 +181,7 @@ def phase2():
                                    error=f"Please answer all questions. Missing: {len(missing)}")
 
         scores = [int(request.form[f'q{i}']) for i in range(1, 9)]
+        
         # Calculate average score across all 8 questions
         average = round(sum(scores) / len(scores), 2)
 

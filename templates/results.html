@@ -29,10 +29,10 @@
 
     <!-- Reference: ISO/IEC 27001:2022 Gap Analysis -->
     <!-- BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/ -->
-    <h4 style="color: #00b4d8; font-size: 18px; margin-bottom: 16px;">Gap Analysis</h4>
+     <h4 style="color: #00b4d8; font-size: 18px; margin-bottom: 16px;">Gap Analysis</h4>
 
     {% if average < 2 %}
-    <p style="color: #adb5bd; font-size: 15px; text-align: left; margin-bottom: 12px;">Your organisation has significant gaps across most ISO 27001:2022 clauses. Priority actions:</p>
+    <p style="color: #adb5bd; font-size: 15px; text-align: left; margin-bottom: 12px;">Your organisation has significant gaps across most ISO 27001:2022 clauses. Priority Actions should be:</p>
     <ul style="color: #adb5bd; font-size: 15px; text-align: left; line-height: 2;">
         <li>Establish a formal information security policy signed off by senior management</li>
         <li>Conduct an initial risk assessment to identify key threats and vulnerabilities</li>
@@ -74,8 +74,8 @@
         <li>Staying current with updates to ISO 27001 and related standards</li>
         <li>Sharing best practice across the organisation</li>
     </ul>
-    {% endif %}
-    <a href="{{ url_for('history') }}" style="display: inline-block; background: #0d1b2a; color: #00b4d8; padding: 12px 32px; border-radius: 8px; font-weight: 700; text-decoration: none; margin-top: 8px; border: 2px solid #00b4d8; margin-left: 16px;">View History</a>
+    {% endif %} 
+   <a href="{{ url_for('history') }}" style="display: inline-block; background: #0d1b2a; color: #00b4d8; padding: 12px 32px; border-radius: 8px; font-weight: 700; text-decoration: none; margin-top: 8px; border: 2px solid #00b4d8; margin-left: 16px;">View History</a>
     <a href="{{ url_for('dashboard') }}" style="display: inline-block; background: #00b4d8; color: #0d1b2a; padding: 12px 32px; border-radius: 8px; font-weight: 700; text-decoration: none; margin-top: 8px;">Back to Dashboard</a>
 
 </div>
