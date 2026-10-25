@@ -1,26 +1,40 @@
-/* MaturityMap - Main Stylesheet
+/* 
+   MaturityMap - Main Stylesheet 
    Author: Shannon Mitchell, MSc Cybersecurity, NCI
-   Reference: MDN Web Docs (2024) CSS Reference
-   https://developer.mozilla.org/en-US/docs/Web/CSS */
+   
+   Primary References:
+   - MDN Web Docs (2024) CSS Reference: https://developer.mozilla.org/en-US/docs/Web/CSS
+   - Meyer, E. (2011) Reset CSS: meyerweb.com
+*/
 
-/* Colour variables - ISO 27001 security theme */
+/* =========================================
+   1. Design Tokens & Color Palette
+      Theme: ISO 27001 Security Blue/Navy
+   ========================================= */
 :root {
+    /* Core Brand Colors */
     --navy: #0d1b2a;
     --dark-navy: #0a1628;
     --cyan: #00b4d8;
     --cyan-hover: #0096c7;
+    
+    /* Neutral Tones */
     --white: #ffffff;
     --light-grey: #f8f9fa;
     --mid-grey: #6c757d;
+    
+    /* UI Elements */
     --border: #1e3a5f;
 }
 
-/* Reset and base styles
-   Reference: Meyer, E. (2011) Reset CSS. meyerweb.com */
+/* =========================================
+   2. Global Reset & Base Styles
+      Ensures consistency across different browsers.
+   ========================================= */
 * {
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
+    box-sizing: border-box; /* Critical for layout calculations */
 }
 
 body {
@@ -28,9 +42,12 @@ body {
     color: var(--white);
     font-family: 'Segoe UI', Arial, sans-serif;
     min-height: 100vh;
+    line-height: 1.6; /* Added for better readability */
 }
 
-/* Navigation */
+/* =========================================
+   3. Navigation Bar
+   ========================================= */
 nav {
     background-color: var(--dark-navy);
     padding: 16px 32px;
@@ -44,9 +61,12 @@ nav h1 {
     font-size: 24px;
     font-weight: 700;
     letter-spacing: 1px;
+    text-transform: uppercase; /* Slight tweak for stronger branding */
 }
 
-/* Main content area */
+/* =========================================
+   4. Main Content Layout
+   ========================================= */
 main {
     display: flex;
     flex-direction: column;
@@ -55,10 +75,12 @@ main {
     min-height: calc(100vh - 60px);
     padding: 40px 16px;
     width: 100%;
-    box-sizing: border-box;
 }
 
-/* Card component */
+/* =========================================
+   5. Card Component (Container)
+      Used for Login, Register, and Dashboard sections.
+   ========================================= */
 .card {
     background-color: var(--dark-navy);
     border: 1px solid var(--border);
@@ -66,38 +88,26 @@ main {
     padding: 48px;
     width: 100%;
     max-width: 440px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3); /* Added subtle shadow for depth */
 }
 
 .card h2 {
     color: var(--white);
     font-size: 28px;
-    margin-bottom: 8px;
-    margin: 0 auto;
+    margin-bottom: 16px; /* Increased spacing from title to text */
+    text-align: center;
 }
 
 .card p {
     color: var(--mid-grey);
     margin-bottom: 32px;
     font-size: 15px;
+    text-align: center;
 }
 
-/* Form styles */
-label:has(input[type="radio"]) {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 15px;
-    font-weight: 400;
-    text-transform: none;
-    letter-spacing: 0;
-    margin-bottom: 8px;
-}
-input[type="radio"] {
-    width: auto;
-    padding: 0;
-    margin: 0;
-}
-
+/* =========================================
+   6. Form Elements & Inputs
+   ========================================= */
 label {
     display: block;
     color: var(--mid-grey);
@@ -108,7 +118,27 @@ label {
     margin-bottom: 8px;
 }
 
-input {
+/* Radio buttons specific styling */
+label:has(input[type="radio"]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 400;
+    text-transform: none; /* Override parent for radio labels */
+    letter-spacing: 0;
+    margin-bottom: 8px;
+}
+
+input[type="radio"] {
+    width: auto;
+    padding: 0;
+    margin: 0;
+    accent-color: var(--cyan); /* Modern browser support for custom color */
+}
+
+/* Text Inputs & Textareas */
+input:not([type="radio"]) {
     width: 100%;
     padding: 12px 16px;
     background-color: var(--navy);
@@ -118,13 +148,17 @@ input {
     font-size: 15px;
     margin-bottom: 20px;
     outline: none;
+    transition: border-color 0.3s ease; /* Smooth focus effect */
 }
 
 input:focus {
     border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(0, 180, 216, 0.2); /* Glow effect on focus */
 }
 
-/* Button */
+/* =========================================
+   7. Interactive Elements (Buttons & Links)
+   ========================================= */
 button {
     width: 100%;
     padding: 14px;
@@ -136,20 +170,23 @@ button {
     font-weight: 700;
     cursor: pointer;
     margin-top: 8px;
+    transition: background-color 0.3s ease, transform 0.2s; /* Hover effects */
 }
 
 button:hover {
     background-color: var(--cyan-hover);
+    transform: translateY(-1px); /* Slight lift on hover */
 }
 
-/* Links */
 a {
     color: var(--cyan);
     text-decoration: none;
+    transition: opacity 0.3s ease;
 }
 
 a:hover {
     text-decoration: underline;
+    opacity: 0.9;
 }
 
 .link-text {
@@ -159,7 +196,9 @@ a:hover {
     font-size: 14px;
 }
 
-/* Error message */
+/* =========================================
+   8. Feedback & Error States
+   ========================================= */
 .error {
     background-color: rgba(220, 53, 69, 0.15);
     border: 1px solid #dc3545;
@@ -168,4 +207,260 @@ a:hover {
     border-radius: 8px;
     margin-bottom: 20px;
     font-size: 14px;
+    text-align: center;
+}
+
+/* =========================================
+   9. Responsive Adjustments (Mobile)
+      Ensures the card doesn't overflow on small screens.
+   ========================================= */
+@media (max-width: 600px) {
+    .card {
+        padding: 32px; /* Less padding on mobile */
+        max-width: 100%;
+    }
+
+    nav h1 {
+        font-size: 20px; /* Smaller title on mobile */
+    }
+}
+/* --- Layout Containers --- */
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.phase-grid {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.dashboard-footer {
+    text-align: center;
+    margin-top: 40px;
+}
+
+/* --- Text Elements inside Cards --- */
+.card h3, .card p {
+    /* Ensure these match your existing styles or override them slightly for consistency */
+    margin: 0; 
+}
+
+.subtitle {
+    color: #adb5bd;
+    font-size: 14px;
+    display: block;
+}
+
+/* --- Button Styles (New) --- */
+.btn-primary, .btn-secondary {
+    display: block;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none;
+    margin-top: auto; /* This pushes the button to the bottom of the flex card */
+    transition: all 0.3s ease; /* Smooth hover effect */
+}
+
+/* Specific styles for your buttons */
+.btn-primary {
+    background-color: #00b4d8;
+    color: #0d1b2a;
+    border: none;
+}
+
+.btn-secondary {
+    background-color: #0d1b2a;
+    color: #00b4d8;
+    border: 2px solid #00b4d8;
+}
+
+/* Hover effects for buttons */
+.btn-primary:hover, .btn-secondary:hover {
+    opacity: 0.9;
+    transform: translateY(-1px); /* Slight lift effect */
+}
+
+/* --- Login Header --- */
+.login-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.login-header h2 {
+    color: #00b4d8; /* Matches your brand color */
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+/* --- Form Groups (Spacing) --- */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: bold;
+    color: #333; /* Adjust to your text color */
+}
+
+/* --- Error Message Styling --- */
+.error-message {
+    background-color: #ffebee;
+    color: #c62828;
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* --- Button Styling (Reusing your existing .btn-primary) --- */
+.btn-primary {
+    background-color: #00b4d8;
+    color: white; /* Ensure text is readable on light blue */
+    border: none;
+    padding: 12px 24px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-primary:hover {
+    background-color: #0097a8; /* Slightly darker on hover */
+}
+
+/* --- Full Width Button Helper --- */
+.full-width {
+    width: 100%;
+    display: block;
+    text-align: center;
+}
+/* --- Body Reset & Layout --- */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Or your chosen font */
+    margin: 0;
+    padding: 0;
+    background-color: #f8f9fa; /* Light gray background for contrast */
+    color: #333;
+}
+
+/* --- Navigation Bar --- */
+.navbar {
+    background-color: #ffffff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px; /* Space between icon and text */
+}
+
+.logo-icon {
+    font-size: 24px;
+    color: #00b4d8; /* Matches your brand color */
+}
+
+.navbar h1 {
+    margin: 0;
+    font-size: 24px;
+    color: #333;
+}
+
+/* --- Main Content Area --- */
+.main-content {
+    padding: 40px 24px; /* Top/Bottom and Left/Right padding */
+    max-width: 1200px;
+    margin: 0 auto; /* Centers the content on larger screens */
+}
+
+/* --- Footer (Optional) --- */
+.navbar-footer {
+    background-color: #f8f9fa;
+    text-align: center;
+    padding: 16px;
+    border-top: 1px solid #e0e0e0;
+    margin-top: auto; /* Pushes footer to bottom if content is short */
+}
+
+/* --- Placeholder Message (for demo) --- */
+.placeholder-message {
+    text-align: center;
+    padding: 60px 20px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.placeholder-message h2 {
+    color: #333;
+    margin-bottom: 16px;
+}
+
+.placeholder-message p {
+    color: #6c757d;
+    font-size: 16px;
+}
+
+
+.reference-footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #e0e0e0; /* Optional visual separator */
+    text-align: center;
+}
+
+/* --- Form Groups & Inputs --- */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #343a40;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 16px;
+    box-sizing: border-box; /* Ensures padding doesn't break layout */
+}
+
+/* --- Link Text Styling --- */
+.link-text {
+    text-align: center;
+    margin-top: 20px;
+    color: #495057;
+    font-size: 14px;
+}
+
+.link-text a {
+    color: #00b4d8; /* Matches your brand color */
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* --- Assessment Header (Shared with phase1) --- */
+.assessment-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.subtitle {
+    color: #6c757d;
+    font-size: 16px;
+    margin-top: 8px;
 }

@@ -1,20 +1,49 @@
-<!-- Reference: Pallets Projects (2024) Flask Template Rendering https://flask.palletsprojects.com/en/3.0.x/quickstart/#rendering-templates -->
+<!-- Reference: Pallets Projects (2024) Flask Template Rendering -->
 {% extends "masterpage.html" %}
 
 {% block content %}
 
-<!-- Registration Form -->
-    <!-- ISO 27001:2022 Control 5.15 - Access Control -->
-    <!-- ISO 27001:2022 Control 8.5 - Secure Authentication -->
-<!-- Reference: Mozilla Developer Network (2024) HTML Forms https://developer.mozilla.org/en-US/docs/Learn/Forms -->
+<!-- Header Section with Reference -->
+<div class="assessment-header">
+    <h2>MaturityMap</h2>
+    
+    <!-- Moved Reference to Top as Requested -->
+    <div class="reference-footer">
+        <small style="color: #6c757d; font-size: 14px;">
+            <strong>Reference:</strong> Pallets Projects (2024) Flask Template Rendering 
+            <a href="https://flask.palletsprojects.com/en/3.0.x/quickstart/#rendering-templates" target="_blank" style="color: #00b4d8; text-decoration: none;">
+                https://flask.palletsprojects.com/en/3.0.x/quickstart/#rendering-templates
+            </a>
+        </small>
+    </div>
 
-<h2>Register for MaturityMap</h2>
-<form method="POST" action="/register">
-    <label for="username">Username</label>
-    <input type="text" id="username" name="username" required>
-    <label for="password">Password</label>
-    <input type="password" id="password" name="password" required>
-    <button type="submit">Register</button>
-</form>
-<p>Already have an account? <a href="/login">Login here</a></p>
-{% endblock %} 
+    <p class="subtitle">ISO 27001:2022 Security Maturity Assessment Tool</p>
+</div>
+
+<!-- Main Card Container -->
+<div class="card assessment-container" style="max-width: 450px; margin: 0 auto;">
+    
+    <form method="POST">
+        <!-- Username Field -->
+        <div class="form-group">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" id="username" name="username" required class="form-input">
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" id="password" name="password" required class="form-input">
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn-primary full-width">Register Account</button>
+    </form>
+
+    <!-- Login Link Section -->
+    <p class="link-text">Already have an account? 
+        <a href="{{ url_for('login') }}" style="color: #00b4d8; text-decoration: none;">Sign in here</a>
+    </p>
+</div>
+
+{% endblock %}

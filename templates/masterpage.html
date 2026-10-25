@@ -4,16 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MaturityMap | ISO 27001 Security Assessment</title>
+    
+    <!-- Link to your CSS file -->
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+
     <!-- Navigation Bar -->
-    <nav>
-        <h1>&#128274; MaturityMap</h1>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <!-- Using a semantic span for the icon/logo text -->
+            <span class="logo-icon">&#128274;</span> 
+            <h1>MaturityMap</h1>
+        </div>
     </nav>
-    <!-- Reference: Ronacher Jinja2 Template Inheritance https://jinja.palletsprojects.com/en/3.1.x/templates/#template-inheritance -->
-    <main>
-        {% block content %}{% endblock %}
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        {% block content %}
+        
+        <!-- Default placeholder content (optional, can be removed if not needed) -->
+        <div class="placeholder-message">
+            <h2>Welcome to MaturityMap</h2>
+            <p>Please select a page from the navigation or login.</p>
+        </div>
+
+        {% endblock %}
     </main>
+
+    <!-- Optional: Footer for future use -->
+    <footer class="navbar-footer">
+        <small>&copy; 2026 MaturityMap. All rights reserved.</small>
+    </footer>
+
 </body>
 </html>
