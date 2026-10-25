@@ -1,4 +1,4 @@
-# MaturityMap - Security Maturity Assessment Tool
+ # MaturityMap - Security Maturity Assessment Tool
 # Author: Shannon, MSc Cybersecurity, NCI
 # Based on ISO 27001:2022
 
@@ -12,6 +12,12 @@ from werkzeug.security import generate_password_hash, check_password_hash #passw
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'maturitymap-dev-key-2026' # sessions cookies can't be tampered with https://flask.palletsprojects.com/en/stable/quickstart/#sessions
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///maturitymap.db'
+
+# Password length limits: 15 minimum (no MFA yet), 64 maximum to allow passphrases
+# Reference: OWASP Authentication Cheat Sheet, Password Strength Controls
+# https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+MIN_PASSWORD_LENGTH = 15
+MAX_PASSWORD_LENGTH = 64
 
 db = SQLAlchemy(app) #Connected DB
 login_manager = LoginManager(app)
@@ -75,9 +81,24 @@ def register():
         # Enforce a minimum password length of 8 characters
         # Reference: NIST SP 800-63B Digital Identity Guidelines - https://pages.nist.gov/800-63-3/sp800-63b.html
         # Reference: ISO/IEC 27001:2022 Annex A 5.17 Authentication information - BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
-        if len(raw_password) < 15:
-            return render_template('register.html', error='Password must be at least 8 characters') #Aligned with NIST https://pages.nist.gov/800-63-3/sp800-63b.html
+        #if len(raw_password) < 15:
+           # return render_template('register.html', error='Password must be at least 8 characters') #Aligned with NIST https://pages.nist.gov/800-63-3/sp800-63b.html
 #https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html will implement authentication
+        # Enforce length limits only, no composition rules such as forced symbols or capitals
+        # Reference: OWASP Authentication Cheat Sheet, Password Strength Controls
+        # https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+        # Reference: NIST SP 800-63B https://pages.nist.gov/800-63-3/sp800-63b.html
+        if len(raw_password) < MIN_PASSWORD_LENGTH:
+            return render_template('register.html',
+                                   error=f'Password must be at least {MIN_PASSWORD_LENGTH} characters')
+        if len(raw_password) > MAX_PASSWORD_LENGTH:
+            return render_template('register.html',
+                                   error=f'Password must be no more than {MAX_PASSWORD_LENGTH} characters')
+
+
+
+
+
         password = generate_password_hash(raw_password)
         new_user = User(username=username, password=password)
         db.session.add(new_user)
