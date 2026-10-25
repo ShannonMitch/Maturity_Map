@@ -104,12 +104,15 @@ def phase1():
         # Reference: ISO/IEC 27001:2022 Clauses 4-10
         # BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
         
-        scores = [] #declares empty variable
-        
-        # Go through all 14 questions and collect answers
-        for i in range(1, 15):
-            value = request.form.get(f'q{i}', 1)
-            scores.append(int(value))
+        # Check every question has been answered before scoring
+        # Reference: Flask request.form - https://flask.palletsprojects.com/en/3.0.x/api/#flask.Request.form
+        # Reference: Python lists - https://docs.python.org/3/tutorial/datastructures.html
+        missing = [i for i in range(1, 15) if f'q{i}' not in request.form]
+        if missing:
+            return render_template('phase1.html',
+                                   error=f"Please answer all questions. Missing: {len(missing)}")
+
+        scores = [int(request.form[f'q{i}']) for i in range(1, 15)]
 
         # Calculates the average score across all 14 Qs
         average = round(sum(scores) / len(scores), 2)

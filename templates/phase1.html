@@ -1,6 +1,7 @@
 {% extends "masterpage.html" %}
 
 {% block content %}
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
 
 <div style="text-align: center; margin-bottom: 40px;">
     <h2 style="color: #00b4d8; font-size: 32px; margin-bottom: 8px;">Phase 1 Assessment</h2>
