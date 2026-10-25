@@ -8,6 +8,19 @@ from flask import Flask, render_template, request, redirect, url_for #flask tool
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user #session handling
 from flask_sqlalchemy import SQLAlchemy #flask connected to databae
 from werkzeug.security import generate_password_hash, check_password_hash #passwords not stored in plain sight but ensures hashed
+import logging
+
+# Security event log written to security.log
+# Reference: Python Logging HOWTO https://docs.python.org/3/howto/logging.html
+# Reference: OWASP Authentication Cheat Sheet, Logging and Monitoring
+# https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+# Reference: ISO/IEC 27001:2022 Annex A 8.15 Logging
+security_log = logging.getLogger('maturitymap.security')
+security_log.setLevel(logging.INFO)
+_log_handler = logging.FileHandler('security.log')
+_log_handler.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(message)s'))
+security_log.addHandler(_log_handler)
+
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'maturitymap-dev-key-2026' # sessions cookies can't be tampered with https://flask.palletsprojects.com/en/stable/quickstart/#sessions
@@ -57,14 +70,15 @@ def login():
         username = request.form['username']
         password = request.form['password']
         user = User.query.filter_by(username=username).first()
-        
-        # Check if user exists and password matches
         if user and check_password_hash(user.password, password):
+            # Prints the username with quotes and escapes, so odd characters cannot fake log lines
+            # Reference: OWASP Logging Cheat Sheet https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+            security_log.info('Login success user=%r ip=%s', username, request.remote_addr)
             login_user(user)
             return redirect(url_for('dashboard'))
         else:
+            security_log.warning('Login failed user=%r ip=%s', username, request.remote_addr)
             return render_template('login.html', error='Invalid username or password')
-            
     return render_template('login.html')
 
 @app.route('/register', methods=['GET', 'POST'])
@@ -74,7 +88,7 @@ def register():
         raw_password = request.form['password']
 
         # Check the username is not already taken before saving
-        # Reference: Flask-SQLAlchemy queries - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/queries/
+        # Reference: Flask-SQLAlchemy queriesS - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/queries/
         if User.query.filter_by(username=username).first():
             return render_template('register.html', error='That username is already taken')
 
