@@ -64,17 +64,25 @@ def login():
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
-        username = request.form['username']
-        # Hash the password before storing it
-        password = generate_password_hash(request.form['password'])
-        
-        # Create new user and add to database
+        username = request.form['username'].strip()
+        raw_password = request.form['password']
+
+        # Check the username is not already taken before saving
+        # Reference: Flask-SQLAlchemy queries - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/queries/
+        if User.query.filter_by(username=username).first():
+            return render_template('register.html', error='That username is already taken')
+
+        # Enforce a minimum password length of 8 characters
+        # Reference: NIST SP 800-63B Digital Identity Guidelines - https://pages.nist.gov/800-63-3/sp800-63b.html
+        # Reference: ISO/IEC 27001:2022 Annex A 5.17 Authentication information - BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
+        if len(raw_password) < 8:
+            return render_template('register.html', error='Password must be at least 8 characters')
+
+        password = generate_password_hash(raw_password)
         new_user = User(username=username, password=password)
         db.session.add(new_user)
         db.session.commit()
-        
         return redirect(url_for('login'))
-        
     return render_template('register.html')
 
 # Reference: Flask-Login (2024) - current_user proxy
