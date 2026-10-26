@@ -80,16 +80,14 @@ def index():
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        username = request.form['username']
+        username = request.form['username'].strip().lower()
         password = request.form['password']
         user = User.query.filter_by(username=username).first()
-        username = request.form['username'].strip().lower()
-
         # Refuse any login while the account is locked, using the same generic error message
         # Reference: OWASP Authentication Cheat Sheet, Error Messages
         # https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
         if user and user.locked_until and user.locked_until > datetime.utcnow():
-            security_log.warning('Login blocked, account locked user=%r ip=%s', username, request.remote_addr #Update sec.log
+            security_log.warning('Login blocked, account locked user=%r ip=%s', username, request.remote_addr) #Update sec.log
             return render_template('login.html', error=LOGIN_ERROR)
         if user and check_password_hash(user.password, password):
             # Successful login resets counter
@@ -116,10 +114,9 @@ def login():
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
-        username = request.form['username'].strip()
-        raw_password = request.form['password']
+        #Convert to lowercase- Issue with user / User when testing lockout 
         username = request.form['username'].strip().lower()
-
+        raw_password = request.form['password']
         # Check the username is not already taken before saving
         # Reference: Flask-SQLAlchemy queriesS - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/queries/
         if User.query.filter_by(username=username).first():
@@ -141,10 +138,6 @@ def register():
         if len(raw_password) > MAX_PASSWORD_LENGTH:
             return render_template('register.html',
                                    error=f'Password must be no more than {MAX_PASSWORD_LENGTH} characters')
-
-
-
-
 
         password = generate_password_hash(raw_password)
         new_user = User(username=username, password=password)
