@@ -9,7 +9,7 @@ from flask_login import LoginManager, UserMixin, login_user, logout_user, login_
 from flask_sqlalchemy import SQLAlchemy #flask connected to databae
 from werkzeug.security import generate_password_hash, check_password_hash #passwords not stored in plain sight but ensures hashed
 import logging
-
+from datetime import datetime, timedelta
 # Security event log written to security.log
 # Reference: Python Logging HOWTO https://docs.python.org/3/howto/logging.html
 # Reference: OWASP Authentication Cheat Sheet, Logging and Monitoring
@@ -20,7 +20,10 @@ security_log.setLevel(logging.INFO)
 _log_handler = logging.FileHandler('security.log')
 _log_handler.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(message)s'))
 security_log.addHandler(_log_handler)
-
+# One generic message for every login failure, including lockouts, so attackers learn nothing
+# Reference: OWASP Authentication Cheat Sheet, Error Messages
+# https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+LOGIN_ERROR = 'Sign in failed. Check your username and password, or try again later.'
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'maturitymap-dev-key-2026' # sessions cookies can't be tampered with https://flask.palletsprojects.com/en/stable/quickstart/#sessions
@@ -32,6 +35,13 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///maturitymap.db'
 MIN_PASSWORD_LENGTH = 15
 MAX_PASSWORD_LENGTH = 64
 
+# Account lockout settings: 5 failed attempts locks the account for 15 minutes
+# Reference: OWASP Authentication Cheat Sheet, Automated Attack Protection
+# https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+# Reference: Python datetime https://docs.python.org/3/library/datetime.html
+MAX_FAILED_ATTEMPTS = 5
+LOCKOUT_MINUTES = 15 #for testing
+
 db = SQLAlchemy(app) #Connected DB
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
@@ -42,7 +52,10 @@ class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     password = db.Column(db.String(200), nullable=False)
-    
+    # Tracks failed logins and when a lock expires
+    # Reference: Flask-SQLAlchemy models https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/models/
+    failed_attempts = db.Column(db.Integer, default=0, nullable=False)
+    locked_until = db.Column(db.DateTime, nullable=True)
 # Assessment result model to store Phase 1 and Phase 2 scores per user
 # Reference: Flask-SQLAlchemy Models - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/models/
 # Reference: ISO/IEC 27001:2022 - BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
@@ -70,15 +83,34 @@ def login():
         username = request.form['username']
         password = request.form['password']
         user = User.query.filter_by(username=username).first()
+        username = request.form['username'].strip().lower()
+
+        # Refuse any login while the account is locked, using the same generic error message
+        # Reference: OWASP Authentication Cheat Sheet, Error Messages
+        # https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+        if user and user.locked_until and user.locked_until > datetime.utcnow():
+            security_log.warning('Login blocked, account locked user=%r ip=%s', username, request.remote_addr #Update sec.log
+            return render_template('login.html', error=LOGIN_ERROR)
         if user and check_password_hash(user.password, password):
-            # Prints the username with quotes and escapes, so odd characters cannot fake log lines
-            # Reference: OWASP Logging Cheat Sheet https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+            # Successful login resets counter
+            user.failed_attempts = 0
+            user.locked_until = None
+            db.session.commit()
             security_log.info('Login success user=%r ip=%s', username, request.remote_addr)
             login_user(user)
             return redirect(url_for('dashboard'))
         else:
+            if user:
+                # Count the failure and lock the account after 5 attempts
+                # Reference: Python timedelta https://docs.python.org/3/library/datetime.html#timedelta-objects
+                user.failed_attempts += 1
+                if user.failed_attempts >= MAX_FAILED_ATTEMPTS:
+                    user.locked_until = datetime.utcnow() + timedelta(minutes=LOCKOUT_MINUTES)
+                    user.failed_attempts = 0
+                    security_log.warning('Account locked user=%r', username)
+                db.session.commit()
             security_log.warning('Login failed user=%r ip=%s', username, request.remote_addr)
-            return render_template('login.html', error='Invalid username or password')
+            return render_template('login.html', error=LOGIN_ERROR)
     return render_template('login.html')
 
 @app.route('/register', methods=['GET', 'POST'])
@@ -86,6 +118,7 @@ def register():
     if request.method == 'POST':
         username = request.form['username'].strip()
         raw_password = request.form['password']
+        username = request.form['username'].strip().lower()
 
         # Check the username is not already taken before saving
         # Reference: Flask-SQLAlchemy queriesS - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/queries/
