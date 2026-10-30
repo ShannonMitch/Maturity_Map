@@ -14,6 +14,10 @@
     {% endif %}
 
     <form method="POST"> <!--This form follows ISO 27001 security practices for authentication-->
+        <!-- CSRF token: a hidden random value Flask checks on submit -->
+        <!-- Reference: Flask-WTF https://flask-wtf.readthedocs.io/en/1.2.x/csrf/ -->
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        
         <label for="username">Username</label>
         <input type="text" id="username" name="username" required>
 

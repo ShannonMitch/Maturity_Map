@@ -12,7 +12,9 @@
 
 <div class="card" style="max-width: 720px; margin: 0 auto;">
     <form method="POST">
-
+    <!-- CSRF token: a hidden random value Flask checks on submit -->
+    <!-- Reference: Flask-WTF https://flask-wtf.readthedocs.io/en/1.2.x/csrf/ -->
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <!-- Reference: ISO/IEC 27001:2022 Annex A - Organisational Controls (A.5) -->
         <!-- BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/ -->
         <h3 style="color: #00b4d8; font-size: 20px; margin-bottom: 16px;">Organisational Controls</h3>
