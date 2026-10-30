@@ -13,6 +13,8 @@ import os
 import secrets
 from datetime import datetime, timedelta
 from flask_wtf.csrf import CSRFProtect
+
+from werkzeug.middleware.proxy_fix import ProxyFix
 # Security event log written to security.log
 # Reference: Python Logging HOWTO https://docs.python.org/3/howto/logging.html
 # Reference: OWASP Authentication Cheat Sheet, Logging and Monitoring
@@ -30,6 +32,12 @@ security_log.addHandler(_log_handler)
 LOGIN_ERROR = 'Sign in failed. Check your username and password, or try again later.'
 
 app = Flask(__name__)
+# Behind Nginx, trust one proxy hop so request.remote_addr is the visitor's real IP
+# Only enabled when BEHIND_PROXY=1, so the header cannot be spoofed when running locally without a proxy
+# Reference: Flask "Tell Flask it is Behind a Proxy" https://flask.palletsprojects.com/en/3.0.x/deploying/proxy_fix/
+# Reference: Werkzeug ProxyFix https://werkzeug.palletsprojects.com/en/3.0.x/middleware/proxy_fix/
+if os.environ.get('BEHIND_PROXY') == '1':
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
 # Read the session signing key from an environment variable, never hard-coded
 # If none is set (local development), generate a random one at start-up
