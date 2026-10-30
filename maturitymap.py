@@ -50,6 +50,11 @@ app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
 # Reference: Flask session cookie settings https://flask.palletsprojects.com/en/3.0.x/config/#SESSION_COOKIE_SAMESITE
 # Reference: MDN SameSite cookies https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie#samesitesamesite-value
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+# Only send the session cookie over HTTPS when deployed (HTTPS_ONLY=1)
+# Left off locally because the development server uses plain HTTP
+# Reference: Flask SESSION_COOKIE_SECURE https://flask.palletsprojects.com/en/3.0.x/config/#SESSION_COOKIE_SECURE
+# Reference: OWASP Session Management Cheat Sheet https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+app.config['SESSION_COOKIE_SECURE'] = os.environ.get('HTTPS_ONLY') == '1'
 # Protect every POST form against cross-site request forgery (CSRF)
 # Reference: Flask-WTF CSRF Protection https://flask-wtf.readthedocs.io/en/1.2.x/csrf/
 # Reference: OWASP CSRF Prevention Cheat Sheet https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
