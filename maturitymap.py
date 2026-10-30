@@ -9,6 +9,8 @@ from flask_login import LoginManager, UserMixin, login_user, logout_user, login_
 from flask_sqlalchemy import SQLAlchemy #flask connected to databae
 from werkzeug.security import generate_password_hash, check_password_hash #passwords not stored in plain sight but ensures hashed
 import logging
+import os
+import secrets
 from datetime import datetime, timedelta
 # Security event log written to security.log
 # Reference: Python Logging HOWTO https://docs.python.org/3/howto/logging.html
@@ -26,7 +28,15 @@ security_log.addHandler(_log_handler)
 LOGIN_ERROR = 'Sign in failed. Check your username and password, or try again later.'
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'maturitymap-dev-key-2026' # sessions cookies can't be tampered with https://flask.palletsprojects.com/en/stable/quickstart/#sessions
+
+# Read the session signing key from an environment variable, never hard-coded
+# If none is set (local development), generate a random one at start-up
+# Reference: Flask config SECRET_KEY https://flask.palletsprojects.com/en/3.0.x/config/#SECRET_KEY
+# Reference: Python secrets module https://docs.python.org/3/library/secrets.html
+# Reference: Bandit B105 / CWE-259 https://cwe.mitre.org/data/definitions/259.html
+
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
+
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///maturitymap.db'
 
 # Password length limits: 15 minimum (no MFA yet), 64 maximum to allow passphrases
@@ -72,6 +82,33 @@ class AssessmentResult(db.Model):
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
+
+# Add security headers to every response
+# Reference: Flask after_request https://flask.palletsprojects.com/en/3.0.x/api/#flask.Flask.after_request
+# Reference: OWASP HTPT Headers Cheat Sheet https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
+@app.after_request
+def set_security_headers(response):
+    # Content Security Policy: only load content from this site, and block framing by other sites
+    # 'unsafe-inline' for styles is needed because the templates use inline style attributes
+    # Reference: MDN CSP https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+    response.headers['Content-Security-Policy'] = (
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "frame-ancestors 'none'; form-action 'self'; base-uri 'self'"
+    )
+    # Anti-clickjacking for older browsers that do not support frame-ancestors
+    # Reference: OWASP Clickjacking Defense Cheat Sheet https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html
+    response.headers['X-Frame-Options'] = 'DENY'
+    # Stop the browser guessing content types
+    # Reference: MDN X-Content-Type-Options https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+
+
+
+
+
+
 
 @app.route('/')
 def index():
@@ -310,5 +347,7 @@ if __name__ == '__main__':
     with app.app_context():
         db.create_all()
         
-    # Start the Flask application in debug mode
-    app.run(debug=True)
+    # Debug mode is off unless explicitly enabled with FLASK_DEBUG=1
+    # Reference: Bandit B201 / CWE-94 https://cwe.mitre.org/data/definitions/94.html
+    # Reference: Python os.environ https://docs.python.org/3/library/os.html#os.environ
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1')
