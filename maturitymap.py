@@ -352,10 +352,16 @@ def logout():
     logout_user()
     return redirect(url_for('login'))
 
+
+
+
+# Create the database tables if they do not exist
+# Runs on import too, so it works under Gunicorn as well as python maturitymap.py
+# Reference: Flask-SQLAlchemy quickstart https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/quickstart/#create-the-tables
+with app.app_context():
+    db.create_all()
+
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-        
     # Debug mode is off unless explicitly enabled with FLASK_DEBUG=1
     # Reference: Bandit B201 / CWE-94 https://cwe.mitre.org/data/definitions/94.html
     # Reference: Python os.environ https://docs.python.org/3/library/os.html#os.environ
