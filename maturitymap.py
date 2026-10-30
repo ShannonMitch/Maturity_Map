@@ -12,6 +12,7 @@ import logging
 import os
 import secrets
 from datetime import datetime, timedelta
+from flask_wtf.csrf import CSRFProtect
 # Security event log written to security.log
 # Reference: Python Logging HOWTO https://docs.python.org/3/howto/logging.html
 # Reference: OWASP Authentication Cheat Sheet, Logging and Monitoring
@@ -22,6 +23,7 @@ security_log.setLevel(logging.INFO)
 _log_handler = logging.FileHandler('security.log')
 _log_handler.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(message)s'))
 security_log.addHandler(_log_handler)
+
 # One generic message for every login failure, including lockouts, so attackers learn nothing
 # Reference: OWASP Authentication Cheat Sheet, Error Messages
 # https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
@@ -36,7 +38,14 @@ app = Flask(__name__)
 # Reference: Bandit B105 / CWE-259 https://cwe.mitre.org/data/definitions/259.html
 
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
-
+# Only send the session cookie with requests from this site, adding protection against CSRF
+# Reference: Flask session cookie settings https://flask.palletsprojects.com/en/3.0.x/config/#SESSION_COOKIE_SAMESITE
+# Reference: MDN SameSite cookies https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie#samesitesamesite-value
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+# Protect every POST form against cross-site request forgery (CSRF)
+# Reference: Flask-WTF CSRF Protection https://flask-wtf.readthedocs.io/en/1.2.x/csrf/
+# Reference: OWASP CSRF Prevention Cheat Sheet https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+csrf = CSRFProtect(app)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///maturitymap.db'
 
 # Password length limits: 15 minimum (no MFA yet), 64 maximum to allow passphrases
