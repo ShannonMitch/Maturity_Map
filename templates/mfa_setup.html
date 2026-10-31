@@ -1,0 +1,41 @@
+{% extends "masterpage.html" %}
+{% block content %}
+
+<!-- MFA setup page: scan the QR code, then confirm with a code from the authenticator app -->
+<!-- Reference: OWASP Multifactor Authentication Cheat Sheet https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html -->
+
+<div style="text-align: center; margin-bottom: 32px;">
+    <h2 style="color: #00b4d8; font-size: 32px; margin-bottom: 8px;">Set up two-factor authentication</h2>
+    <p style="color: #6c757d; font-size: 16px;">Add a second layer of protection to your account</p>
+</div>
+
+<div class="card" style="max-width: 480px; margin: 0 auto; text-align: center;">
+
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+    <p style="color: #adb5bd; margin-bottom: 16px;">1. Scan this QR code with an authenticator app, such as Microsoft or Google Authenticator.</p>
+
+    <img src="{{ url_for('mfa_qr') }}" alt="QR code for your authenticator app" style="width: 200px; height: 200px; background: #ffffff; padding: 8px; border-radius: 8px; margin-bottom: 16px;">
+
+    <p style="color: #6c757d; font-size: 13px; margin-bottom: 24px;">Can't scan it? Enter this key manually: <br><code style="color: #00b4d8;">{{ secret }}</code></p>
+
+    <p style="color: #adb5bd; margin-bottom: 12px;">2. Enter the 6-digit code shown in the app.</p>
+
+    <form method="POST">
+        <!-- CSRF token: a hidden random value Flask checks on submit -->
+        <!-- Reference: Flask-WTF https://flask-wtf.readthedocs.io/en/1.2.x/csrf/ -->
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- inputmode and autocomplete help phones show a number pad and suggest the code -->
+        <!-- Reference: MDN autocomplete one-time-code https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete -->
+        <label for="code">Verification code</label>
+        <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code"
+               pattern="[0-9]{6}" maxlength="6" required>
+
+        <button type="submit">Turn on two-factor authentication</button>
+    </form>
+
+    <p class="link-text"><a href="{{ url_for('dashboard') }}">Back to dashboard</a></p>
+</div>
+
+{% endblock %}

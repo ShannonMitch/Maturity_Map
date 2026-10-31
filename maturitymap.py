@@ -1,10 +1,14 @@
  # MaturityMap - Security Maturity Assessment Tool
 # Author: Shannon, MSc Cybersecurity, NCI
 # Based on ISO 27001:2022
+#MFA
+import io
+import pyotp
+import qrcode
 
 # Reference: Pallets Projects (2024) Flask Documentation
 # https://flask.palletsprojects.com/en/3.0.x/
-from flask import Flask, render_template, request, redirect, url_for #flask tools
+from flask import Flask, render_template, request, redirect, url_for, send_file, abort #flask tools
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user #session handling
 from flask_sqlalchemy import SQLAlchemy #flask connected to databae
 from werkzeug.security import generate_password_hash, check_password_hash #passwords not stored in plain sight but ensures hashed
@@ -88,6 +92,14 @@ class User(UserMixin, db.Model):
     # Reference: Flask-SQLAlchemy models https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/models/
     failed_attempts = db.Column(db.Integer, default=0, nullable=False)
     locked_until = db.Column(db.DateTime, nullable=True)
+
+
+    # MFA: each user's TOTP secret, and whether MFA is switched on for their account
+    # The secret is stored unencrypted, which is a known limitation (see report)
+    # Reference: OWASP Multifactor Authentication Cheat Sheet
+    # https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html
+    mfa_secret = db.Column(db.String(32), nullable=True)
+    mfa_enabled = db.Column(db.Boolean, default=False, nullable=False)
 # Assessment result model to store Phase 1 and Phase 2 scores per user
 # Reference: Flask-SQLAlchemy Models - https://flask-sqlalchemy.palletsprojects.com/en/3.1.x/models/
 # Reference: ISO/IEC 27001:2022 - BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/
@@ -124,13 +136,6 @@ def set_security_headers(response):
     # Reference: MDN X-Content-Type-Options https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
     response.headers['X-Content-Type-Options'] = 'nosniff'
     return response
-
-
-
-
-
-
-
 
 @app.route('/')
 def index():
@@ -357,6 +362,57 @@ def history():
     ).order_by(AssessmentResult.date_completed.desc()).all()
     
     return render_template('history.html', results=results)
+
+@app.route('/mfa/setup', methods=['GET', 'POST'])
+@login_required
+def mfa_setup():
+    # MFA setup: create a TOTP secret, show it as a QR code, and switch MFA on once a valid code is entered
+    # Reference: OWASP Multifactor Authentication Cheat Sheet
+    # https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html
+    # Reference: pyotp https://pyauth.github.io/pyotp/
+    if current_user.mfa_enabled:
+        return redirect(url_for('dashboard'))
+
+    # Create the secret once, stored against the user but not active until confirmed
+    if not current_user.mfa_secret:
+        current_user.mfa_secret = pyotp.random_base32()
+        db.session.commit()
+
+    if request.method == 'POST':
+        code = request.form.get('code', '').strip()
+        # valid_window=1 accepts the previous or next 30-second code, allowing for small clock differences
+        if pyotp.TOTP(current_user.mfa_secret).verify(code, valid_window=1):
+            current_user.mfa_enabled = True
+            db.session.commit()
+            security_log.info('MFA enabled user=%r', current_user.username)
+            return redirect(url_for('dashboard'))
+        return render_template('mfa_setup.html', secret=current_user.mfa_secret,
+                               error='That code was not valid. Please try again.')
+
+    return render_template('mfa_setup.html', secret=current_user.mfa_secret)
+
+
+@app.route('/mfa/qr.png')
+@login_required
+def mfa_qr():
+    # Serve the QR code as a PNG from this site, so the Content Security Policy allows it
+    # Only available during setup, so the secret cannot be shown again once MFA is on
+    # Reference: pyotp provisioning URI https://pyauth.github.io/pyotp/
+    # Reference: qrcode https://pypi.org/project/qrcode/
+    # Reference: Flask send_file https://flask.palletsprojects.com/en/3.0.x/api/#flask.send_file
+    if current_user.mfa_enabled or not current_user.mfa_secret:
+        abort(404)
+    uri = pyotp.TOTP(current_user.mfa_secret).provisioning_uri(
+        name=current_user.username, issuer_name='MaturityMap')
+    buffer = io.BytesIO()
+    qrcode.make(uri).save(buffer, format='PNG')
+    buffer.seek(0)
+    response = send_file(buffer, mimetype='image/png')
+    # Do not let the browser cache the QR code, because it contains the secret
+    response.headers['Cache-Control'] = 'no-store'
+    return response
+
+
 
 @app.route('/logout')
 @login_required
