@@ -3,3 +3,10 @@ Flask-SQLAlchemy
 Flask-Login
 Flask-WTF
 gunicorn
+# MFA: time-based one-time passwords (TOTP, RFC 6238)
+# Reference: pyotp https://pyauth.github.io/pyotp/
+# Reference: RFC 6238 https://datatracker.ietf.org/doc/html/rfc6238
+pyotp
+# MFA: QR code for adding the account to an authenticator app
+# Reference: qrcode https://pypi.org/project/qrcode/
+qrcode[pil]
