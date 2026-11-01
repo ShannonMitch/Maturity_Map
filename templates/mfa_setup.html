@@ -35,7 +35,10 @@
         <button type="submit">Turn on two-factor authentication</button>
     </form>
 
-    <p class="link-text"><a href="{{ url_for('dashboard') }}">Back to dashboard</a></p>
+    <p class="link-text"><a href="{{ url_for('dashboard') }}">Back to dashboard</a>
+        <!-- Let users leave without setting up MFA, since every other page requires it -->
+    <p class="link-text"><a href="{{ url_for('logout') }}">Sign out</a></p>
+</p>
 </div>
 
 {% endblock %}

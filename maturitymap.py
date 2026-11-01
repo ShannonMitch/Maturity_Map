@@ -8,7 +8,7 @@ import qrcode
 
 # Reference: Pallets Projects (2024) Flask Documentation
 # https://flask.palletsprojects.com/en/3.0.x/
-from flask import Flask, render_template, request, redirect, url_for, send_file, abort #flask tools
+from flask import Flask, render_template, request, redirect, url_for, send_file, abort, session #flask tools
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user #session handling
 from flask_sqlalchemy import SQLAlchemy #flask connected to databae
 from werkzeug.security import generate_password_hash, check_password_hash #passwords not stored in plain sight but ensures hashed
@@ -120,7 +120,17 @@ def load_user(user_id):
 # Add security headers to every response
 # Reference: Flask after_request https://flask.palletsprojects.com/en/3.0.x/api/#flask.Flask.after_request
 # Reference: OWASP HTPT Headers Cheat Sheet https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
-@app.after_request
+@app.before_request
+def require_mfa_enrolment():
+    # Every logged-in user must set up MFA before using the app
+    # Only the MFA setup pages, logout and static files are allowed until then
+    # Reference: Flask before_request https://flask.palletsprojects.com/en/3.0.x/api/#flask.Flask.before_request
+    # Reference: OWASP Multifactor Authentication Cheat Sheet
+    # https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html
+    allowed = {'mfa_setup', 'mfa_qr', 'logout', 'static'}
+    if current_user.is_authenticated and not current_user.mfa_enabled and request.endpoint not in allowed:
+        return redirect(url_for('mfa_setup'))
+
 def set_security_headers(response):
     # Content Security Policy: only load content from this site, and block framing by other sites
     # 'unsafe-inline' for styles is needed because the templates use inline style attributes
@@ -154,7 +164,17 @@ def login():
             security_log.warning('Login blocked, account locked user=%r ip=%s', username, request.remote_addr) #Update sec.log
             return render_template('login.html', error=LOGIN_ERROR)
         if user and check_password_hash(user.password, password):
-            # Successful login resets counter
+            # If MFA is on, the password alone is not enough: send the user to enter their code
+            # The failed-attempt counter is NOT reset yet, otherwise someone who knows the password
+            # could reset it every time and keep guessing codes
+            # Reference: OWASP Multifactor Authentication Cheat Sheet
+            # https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html
+            # Reference: Flask session https://flask.palletsprojects.com/en/3.0.x/api/#flask.session
+            if user.mfa_enabled:
+                session['mfa_user_id'] = user.id
+                security_log.info('Password accepted, MFA required user=%r ip=%s', username, request.remote_addr)
+                return redirect(url_for('mfa_verify'))
+           # Successful login resets counter
             user.failed_attempts = 0
             user.locked_until = None
             db.session.commit()
@@ -412,7 +432,55 @@ def mfa_qr():
     response.headers['Cache-Control'] = 'no-store'
     return response
 
+@app.route('/mfa/verify', methods=['GET', 'POST'])
+def mfa_verify():
+    # Second login step: the password was correct, now check the 6-digit code from the authenticator app
+    # Wrong codes count towards the same lockout as wrong passwords
+    # Reference: OWASP Multifactor Authentication Cheat Sheet
+    # https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html
+    # Reference: pyotp https://pyauth.github.io/pyotp/
+    user_id = session.get('mfa_user_id')
+    if not user_id:
+        # Nobody has passed the password step, so there is nothing to verify
+        return redirect(url_for('login'))
 
+    user = db.session.get(User, user_id)
+    if not user or not user.mfa_enabled:
+        session.pop('mfa_user_id', None)
+        return redirect(url_for('login'))
+
+    # A locked account cannot log in, even with a correct code
+    if user.locked_until and user.locked_until > datetime.utcnow():
+        session.pop('mfa_user_id', None)
+        security_log.warning('MFA blocked, account locked user=%r ip=%s', user.username, request.remote_addr)
+        return render_template('login.html', error=LOGIN_ERROR)
+
+    if request.method == 'POST':
+        code = request.form.get('code', '').strip()
+        if pyotp.TOTP(user.mfa_secret).verify(code, valid_window=1):
+            # Both factors passed: reset the counter and log the user in
+            session.pop('mfa_user_id', None)
+            user.failed_attempts = 0
+            user.locked_until = None
+            db.session.commit()
+            security_log.info('Login success with MFA user=%r ip=%s', user.username, request.remote_addr)
+            login_user(user)
+            return redirect(url_for('dashboard'))
+
+        # Wrong code: count it, and lock the account at the threshold
+        user.failed_attempts += 1
+        security_log.warning('MFA code failed user=%r ip=%s', user.username, request.remote_addr)
+        if user.failed_attempts >= MAX_FAILED_ATTEMPTS:
+            user.locked_until = datetime.utcnow() + timedelta(minutes=LOCKOUT_MINUTES)
+            user.failed_attempts = 0
+            security_log.warning('Account locked user=%r', user.username)
+            db.session.commit()
+            session.pop('mfa_user_id', None)
+            return render_template('login.html', error=LOGIN_ERROR)
+        db.session.commit()
+        return render_template('mfa_verify.html', error='That code was not valid. Please try again.')
+
+    return render_template('mfa_verify.html')
 
 @app.route('/logout')
 @login_required

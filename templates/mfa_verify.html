@@ -1,0 +1,28 @@
+{% extends "masterpage.html" %}
+{% block content %}
+
+<!-- Second login step: enter the code from the authenticator app -->
+<!-- Reference: OWASP Multifactor Authentication Cheat Sheet https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html -->
+
+<div class="card">
+    <h2>Enter your code</h2>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <p style="color: #adb5bd; margin-bottom: 16px;">Open your authenticator app and enter the 6-digit code for MaturityMap.</p>
+
+    <form method="POST">
+        <!-- CSRF token: a hidden random value Flask checks on submit -->
+        <!-- Reference: Flask-WTF https://flask-wtf.readthedocs.io/en/1.2.x/csrf/ -->
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- Reference: MDN autocomplete one-time-code https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete -->
+        <label for="code">Verification code</label>
+        <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code"
+               pattern="[0-9]{6}" maxlength="6" required autofocus>
+
+        <button type="submit">Verify</button>
+    </form>
+
+    <p class="link-text"><a href="{{ url_for('login') }}">Back to sign in</a></p>
+</div>
+
+{% endblock %}
