@@ -130,7 +130,7 @@ def require_mfa_enrolment():
     allowed = {'mfa_setup', 'mfa_qr', 'logout', 'static'}
     if current_user.is_authenticated and not current_user.mfa_enabled and request.endpoint not in allowed:
         return redirect(url_for('mfa_setup'))
-
+@app.after_request
 def set_security_headers(response):
     # Content Security Policy: only load content from this site, and block framing by other sites
     # 'unsafe-inline' for styles is needed because the templates use inline style attributes
