@@ -5,22 +5,29 @@
 
 /* Colour variables - ISO 27001 security theme */
 :root {
-    --navy: #0d1b2a;
-    --dark-navy: #0a1628;
-    --cyan: #00b4d8;
-    --cyan-hover: #0096c7;
-    --white: #ffffff;
-    --light-grey: #f8f9fa;
-    --mid-grey: #6c757d;
-    --border: #1e3a5f;
+    /* Core Colors */
+    --navy: #0d1b2a;       /* Main background color - deep and rich (matches "Midnight Ocean" theme) */
+    --dark-navy: #0e1e36;  /* Slightly darker for overlays or modals (used in v2.0) */
+    
+    /* Accent Colors */
+    --dashboard-accent: #00b4d8; /* Primary accent - bright but not neon (formerly --cyan) */
+    --dashboard-accent-hover: #0096c7; /* Hover state - slightly muted (adjusted for better contrast) */
+    
+    /* Neutral Colors */
+    --white: #ffffff;      /* Pure white for text on dark backgrounds */
+    --light-grey: #f8f9fa; /* Light background - almost white but softer (used in v1.9) */
+    --mid-grey: #6c757d;   /* Text color for secondary elements (consistent with Material Design) */
+    
+    /* Borders & Separators */
+    --modal-border: #1e3a5f;     /* Darker border to match navy theme (specifically for modals) */
+
 }
 
-/* Reset and base styles
-   Reference: Meyer, E. (2011) Reset CSS. meyerweb.com */
+/* Reset and base styles */
 * {
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
+    box-sizing: border-box; /* Prevents layout shifts from inconsistent defaults */
 }
 
 body {
@@ -28,22 +35,27 @@ body {
     color: var(--white);
     font-family: 'Segoe UI', Arial, sans-serif;
     min-height: 100vh;
+    /* 
+
 }
+
 
 /* Navigation */
 nav {
     background-color: var(--dark-navy);
     padding: 16px 32px;
-    border-bottom: 2px solid var(--cyan);
+    border-bottom: 2px solid var(--cyan); /* Bright accent to draw attention */
     display: flex;
     align-items: center;
 }
+
 
 nav h1 {
     color: var(--cyan);
     font-size: 24px;
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 1px; /* Slight spacing for a more modern look */
+
 }
 
 /* Main content area */
@@ -52,11 +64,12 @@ main {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    min-height: calc(100vh - 60px);
+    min-height: calc(100vh - 60px); /* Adjusted for fixed nav height */
     padding: 40px 16px;
     width: 100%;
     box-sizing: border-box;
 }
+
 
 /* Card component */
 .card {
@@ -68,12 +81,13 @@ main {
     max-width: 440px;
 }
 
+
 .card h2 {
     color: var(--white);
     font-size: 28px;
     margin-bottom: 8px;
-    margin: 0 auto;
 }
+
 
 .card p {
     color: var(--mid-grey);
@@ -81,7 +95,8 @@ main {
     font-size: 15px;
 }
 
-/* Form styles */
+
+/* Form styles - Radio Buttons */
 label:has(input[type="radio"]) {
     display: flex;
     align-items: center;
@@ -92,12 +107,15 @@ label:has(input[type="radio"]) {
     letter-spacing: 0;
     margin-bottom: 8px;
 }
+
 input[type="radio"] {
     width: auto;
     padding: 0;
     margin: 0;
 }
 
+
+/* Form Labels */
 label {
     display: block;
     color: var(--mid-grey);
@@ -108,6 +126,8 @@ label {
     margin-bottom: 8px;
 }
 
+
+/* Input Fields */
 input {
     width: 100%;
     padding: 12px 16px;
@@ -117,29 +137,36 @@ input {
     color: var(--white);
     font-size: 15px;
     margin-bottom: 20px;
-    outline: none;
+    outline: none; 
 }
+
 
 input:focus {
-    border-color: var(--cyan);
+    border-color: var(--cyan); /* Highlight focus state with cyan */
 }
 
-/* Button */
+
 button {
-    width: 100%;
-    padding: 14px;
-    background-color: var(--cyan);
-    color: var(--navy);
-    border: none;
-    border-radius: 8px;
-    font-size: 16px;
+    width: auto;            
+    padding: 14px 32px;       /* Generous horizontal padding */
+    
+    background-color: #00b4d8; 
+    color: var(--navy);      
+    
+    border: none;            
+    border-radius: 12px;      /* Rounded corners */
+    
+    font-size: 16px;          
     font-weight: 700;
     cursor: pointer;
     margin-top: 8px;
+    
+    transition: all 0.3s ease;
 }
 
 button:hover {
-    background-color: var(--cyan-hover);
+    background-color: #0096c4; 
+    transform: translateY(-2px); 
 }
 
 /* Links */
@@ -148,9 +175,12 @@ a {
     text-decoration: none;
 }
 
+
 a:hover {
     text-decoration: underline;
 }
+
+
 
 .link-text {
     text-align: center;
@@ -159,9 +189,11 @@ a:hover {
     font-size: 14px;
 }
 
-/* Error message */
+
+
+/* Error Message Styling */
 .error {
-    background-color: rgba(220, 53, 69, 0.15);
+    background-color: rgba(220, 53, 69, 0.15); /* Light red background for errors */
     border: 1px solid #dc3545;
     color: #ff6b6b;
     padding: 12px 16px;
@@ -169,3 +201,4 @@ a:hover {
     margin-bottom: 20px;
     font-size: 14px;
 }
+} 
