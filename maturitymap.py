@@ -145,6 +145,10 @@ def set_security_headers(response):
     # Stop the browser guessing content types
     # Reference: MDN X-Content-Type-Options https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
     response.headers['X-Content-Type-Options'] = 'nosniff'
+
+        # Stop browsers caching pages that contain assessment data (OWASP Session Management Cheat Sheet)
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate'
+    response.headers['Pragma'] = 'no-cache'
     return response
 
 @app.route('/')
