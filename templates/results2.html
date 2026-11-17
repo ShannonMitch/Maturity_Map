@@ -4,25 +4,24 @@
 <!-- Reference: ISO/IEC 27001:2022 Annex A Results -->
 <!-- BSI Group (2022) https://www.bsigroup.com/en-GB/iso-27001/ -->
 
-<div style="text-align: center; margin-bottom: 32px;">
-    <h2 style="color: #00b4d8; font-size: 32px; margin-bottom: 8px;">Phase 2 Results</h2>
-    <p style="color: #6c757d; font-size: 16px;">ISO 27001:2022 Annex A Controls Assessment</p>
+<div class="results-header">
+    <h2 class="results-title">Phase 2 Results</h2>
+    <p class="results-subtitle">ISO 27001:2022 Annex A Controls Assessment</p>
 </div>
 
-<div class="card" style="max-width: 720px; margin: 0 auto; text-align: center;">
+<div class="card results-card">
+    <h3 class="maturity-score">Your Maturity Score</h3>
+    <h4 class="gap-analysis-title">{{ average }}</h4>
+    <h4 class="gap-analysis-title">{{ band }}</h4>
+    <p class="description-display">{{ description }}</p>
+    
+    <hr class="clause-separator">
 
-    <h3 style="color: #ffffff; font-size: 22px; margin-bottom: 8px;">Your Maturity Score</h3>
-    <p style="color: #00b4d8; font-size: 64px; font-weight: 700; margin: 16px 0;">{{ average }}</p>
-    <p style="color: #ffffff; font-size: 24px; font-weight: 700; margin-bottom: 8px;">{{ band }}</p>
-    <p style="color: #adb5bd; font-size: 16px; margin-bottom: 32px;">{{ description }}</p>
-
-    <hr style="border-color: #1e3a5f; margin: 24px 0;">
-
-    <h4 style="color: #00b4d8; font-size: 18px; margin-bottom: 16px;">Gap Analysis</h4>
+    <h4 class="gap-analysis-title">Gap Analysis</h4>
 
     {% if average < 2 %}
-    <p style="color: #adb5bd; font-size: 15px; text-align: left; margin-bottom: 12px;">Critical gaps across Annex A controls. Priority actions:</p>
-    <ul style="color: #adb5bd; font-size: 15px; text-align: left; line-height: 2;">
+    <p class="gap-analysis-text">Critical gaps across Annex A controls. Priority actions:</p>
+    <ul class="gap-analysis-list">
         <li>Implement a formal information security policy immediately</li>
         <li>Introduce basic access controls across all systems</li>
         <li>Begin staff security awareness training</li>
@@ -30,8 +29,8 @@
     </ul>
 
     {% elif average < 3 %}
-    <p style="color: #adb5bd; font-size: 15px; text-align: left; margin-bottom: 12px;">Some Annex A controls in place but gaps remain. Priority actions:</p>
-    <ul style="color: #adb5bd; font-size: 15px; text-align: left; line-height: 2;">
+    <p class="gap-analysis-text">Some Annex A controls in place but gaps remain. Priority actions:</p>
+    <ul class="gap-analysis-list">
         <li>Document and formalise existing controls</li>
         <li>Strengthen access control and authentication processes</li>
         <li>Introduce a vulnerability management programme</li>
@@ -39,8 +38,8 @@
     </ul>
 
     {% elif average < 3.5 %}
-    <p style="color: #adb5bd; font-size: 15px; text-align: left; margin-bottom: 12px;">Controls are defined. Focus on consistency across all areas:</p>
-    <ul style="color: #adb5bd; font-size: 15px; text-align: left; line-height: 2;">
+    <p class="gap-analysis-text">Controls are defined. Focus on consistency across all areas:</p>
+    <ul class="gap-analysis-list">
         <li>Conduct regular reviews of all Annex A controls</li>
         <li>Measure effectiveness of security awareness training</li>
         <li>Strengthen physical monitoring and access logging</li>
@@ -48,8 +47,8 @@
     </ul>
 
     {% elif average < 4 %}
-    <p style="color: #adb5bd; font-size: 15px; text-align: left; margin-bottom: 12px;">Strong Annex A control coverage. Steps to reach Optimised:</p>
-    <ul style="color: #adb5bd; font-size: 15px; text-align: left; line-height: 2;">
+    <p class="gap-analysis-text">Strong Annex A control coverage. Steps to reach Optimised:</p>
+    <ul class="gap-analysis-list">
         <li>Embed continual improvement across all control categories</li>
         <li>Consider formal ISO 27001:2022 certification</li>
         <li>Benchmark controls against industry best practice</li>
@@ -57,27 +56,26 @@
     </ul>
 
     {% else %}
-    <p style="color: #00b4d8; font-size: 15px; text-align: left; margin-bottom: 12px;">Excellent Annex A control maturity. Maintain this by:</p>
-    <ul style="color: #adb5bd; font-size: 15px; text-align: left; line-height: 2;">
+    <p class="gap-analysis-text">Excellent Annex A control maturity. Maintain this by:</p>
+    <ul class="gap-analysis-list">
         <li>Continuing regular audits of all 93 Annex A controls</li>
         <li>Staying current with ISO 27001 updates and guidance</li>
         <li>Sharing best practice across the organisation</li>
     </ul>
     {% endif %}
 
-    <hr style="border-color: #1e3a5f; margin: 24px 0;">
+    <hr class="clause-separator">
 
-    <h4 style="color: #00b4d8; font-size: 18px; margin-bottom: 16px;">Score out of 4.0</h4>
-    <p style="color: #6c757d; font-size: 14px; margin-bottom: 24px;">
-        1 = Not implemented &nbsp;|&nbsp;
-        2 = Partially implemented &nbsp;|&nbsp;
-        3 = Largely implemented &nbsp;|&nbsp;
+    <h4 class="gap-analysis-title">Score out of 4.0</h4>
+    <p class="score-explanation">
+        1 = Not implemented;
+        2 = Partially implemented;
+        3 = Largely implemented;
         4 = Fully implemented
     </p>
 
-    <a href="{{ url_for('dashboard') }}" style="display: inline-block; background: #00b4d8; color: #0d1b2a; padding: 12px 32px; border-radius: 8px; font-weight: 700; text-decoration: none; margin-top: 8px;">Back to Dashboard</a>
- <a href="{{ url_for('history') }}" style="display: inline-block; background: #00b4d8; color: #0d1b2a; padding: 12px 32px; border-radius: 8px; font-weight: 700; text-decoration: none; margin-top: 8px;">View History</a>
-
+    <a href="{{ url_for('dashboard') }}" class="back-to-dashboard-button">Back to Dashboard</a>
+    <a href="{{ url_for('history') }}" class="view-history-button">View History</a>
 </div>
 
 {% endblock %}
