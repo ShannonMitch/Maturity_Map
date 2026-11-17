@@ -133,10 +133,9 @@ def require_mfa_enrolment():
 @app.after_request
 def set_security_headers(response):
     # Content Security Policy: only load content from this site, and block framing by other sites
-    # 'unsafe-inline' for styles is needed because the templates use inline style attributes
     # Reference: MDN CSP https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
     response.headers['Content-Security-Policy'] = (
-        "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "default-src 'self'; style-src 'self'; "
         "frame-ancestors 'none'; form-action 'self'; base-uri 'self'"
     )
     # Anti-clickjacking for older browsers that do not support frame-ancestors

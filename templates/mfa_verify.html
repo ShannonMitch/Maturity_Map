@@ -7,7 +7,7 @@
 <div class="card">
     <h2>Enter your code</h2>
     {% if error %}<p class="error">{{ error }}</p>{% endif %}
-    <p style="color: #adb5bd; margin-bottom: 16px;">Open your authenticator app and enter the 6-digit code for MaturityMap.</p>
+    <p class="mfa-instruction-text">Open your authenticator app and enter the 6-digit code for MaturityMap.</p>
 
     <form method="POST">
         <!-- CSRF token: a hidden random value Flask checks on submit -->
@@ -19,7 +19,7 @@
         <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code"
                pattern="[0-9]{6}" maxlength="6" required autofocus>
 
-<button type="submit" style="display: block; margin: 0 auto;">Verify</button>    </form>
+<button type="submit" class="verify-button">Verify</button>    </form>
     </form>
 
     <p class="link-text"><a href="{{ url_for('login') }}">Back to sign in</a></p>
