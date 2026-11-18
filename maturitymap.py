@@ -26,9 +26,9 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 # Reference: ISO/IEC 27001:2022 Annex A 8.15 Logging
 security_log = logging.getLogger('maturitymap.security')
 security_log.setLevel(logging.INFO)
-_log_handler = logging.FileHandler('security.log')
-_log_handler.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(message)s'))
-security_log.addHandler(_log_handler)
+handler = logging.FileHandler('security.log')
+handler.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(message)s'))
+security_log.addHandler(handler)
 
 # One generic message for every login failure, including lockouts, so attackers learn nothing
 # Reference: OWASP Authentication Cheat Sheet, Error Messages
@@ -43,25 +43,12 @@ app = Flask(__name__)
 if os.environ.get('BEHIND_PROXY') == '1':
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
-# Read the session signing key from an environment variable, never hard-coded
-# If none is set (local development), generate a random one at start-up
 # Reference: Flask config SECRET_KEY https://flask.palletsprojects.com/en/3.0.x/config/#SECRET_KEY
-# Reference: Python secrets module https://docs.python.org/3/library/secrets.html
-# Reference: Bandit B105 / CWE-259 https://cwe.mitre.org/data/definitions/259.html
 
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
-# Only send the session cookie with requests from this site, adding protection against CSRF
-# Reference: Flask session cookie settings https://flask.palletsprojects.com/en/3.0.x/config/#SESSION_COOKIE_SAMESITE
-# Reference: MDN SameSite cookies https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie#samesitesamesite-value
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
-# Only send the session cookie over HTTPS when deployed (HTTPS_ONLY=1)
-# Left off locally because the development server uses plain HTTP
-# Reference: Flask SESSION_COOKIE_SECURE https://flask.palletsprojects.com/en/3.0.x/config/#SESSION_COOKIE_SECURE
-# Reference: OWASP Session Management Cheat Sheet https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
 app.config['SESSION_COOKIE_SECURE'] = os.environ.get('HTTPS_ONLY') == '1'
-# Protect every POST form against cross-site request forgery (CSRF)
-# Reference: Flask-WTF CSRF Protection https://flask-wtf.readthedocs.io/en/1.2.x/csrf/
-# Reference: OWASP CSRF Prevention Cheat Sheet https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+
 csrf = CSRFProtect(app)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///maturitymap.db'
 
