@@ -622,3 +622,7 @@ a:hover {
     margin-bottom: 20px;
     font-size: 14px;
 }
+.btn-centered {
+    display: block;
+    margin: 0 auto;
+}
